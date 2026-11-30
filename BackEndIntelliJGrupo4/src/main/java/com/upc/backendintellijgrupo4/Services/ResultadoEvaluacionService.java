@@ -1,6 +1,7 @@
 package com.upc.backendintellijgrupo4.Services;
 
 import com.upc.backendintellijgrupo4.DTOs.ResultadoEvaluacionDTO;
+import com.upc.backendintellijgrupo4.Exceptions.RecursoNoEncontradoException;
 import com.upc.backendintellijgrupo4.Entities.ResultadoEvaluacion;
 import com.upc.backendintellijgrupo4.Repositories.ResultadoEvaluacionRepository;
 import org.springframework.stereotype.Service;
@@ -54,7 +55,7 @@ public class ResultadoEvaluacionService {
 
     private ResultadoEvaluacion buscar(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("ResultadoEvaluacion no encontrado con id " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("ResultadoEvaluacion no encontrado con id " + id));
     }
 
     private void copiar(ResultadoEvaluacionDTO dto, ResultadoEvaluacion entidad) {

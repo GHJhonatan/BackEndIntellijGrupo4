@@ -4,6 +4,7 @@ import com.upc.backendintellijgrupo4.DTOs.LeccionDTO;
 import com.upc.backendintellijgrupo4.Entities.Idioma;
 import com.upc.backendintellijgrupo4.Entities.Leccion;
 import com.upc.backendintellijgrupo4.Entities.Nivel;
+import com.upc.backendintellijgrupo4.Exceptions.RecursoNoEncontradoException;
 import com.upc.backendintellijgrupo4.Repositories.IdiomaRepository;
 import com.upc.backendintellijgrupo4.Repositories.LeccionRepository;
 import com.upc.backendintellijgrupo4.Repositories.NivelRepository;
@@ -31,15 +32,58 @@ public class LeccionService {
         return leccionRepository.findAll();
     }
 
+    // Filtros opcionales: por idioma, por nivel o por ambos
+    public List<Leccion> listarFiltrado(Long idiomaId, Long nivelId) {
+
+        if (idiomaId != null && nivelId != null) {
+            return leccionRepository.findByIdiomaIdAndNivelId(idiomaId, nivelId);
+        }
+
+        if (idiomaId != null) {
+            return leccionRepository.findByIdiomaId(idiomaId);
+        }
+
+        if (nivelId != null) {
+            return leccionRepository.findByNivelId(nivelId);
+        }
+
+        return leccionRepository.findAll();
+    }
+
+    public Leccion buscarPorId(Long id) {
+        return leccionRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Leccion no encontrada con id " + id));
+    }
+
     public Leccion guardar(LeccionDTO leccionDTO) {
 
         Leccion leccion = new Leccion();
 
+        aplicar(leccion, leccionDTO);
+
+        return leccionRepository.save(leccion);
+    }
+
+    public Leccion modificar(Long id, LeccionDTO leccionDTO) {
+
+        Leccion leccion = buscarPorId(id);
+
+        aplicar(leccion, leccionDTO);
+
+        return leccionRepository.save(leccion);
+    }
+
+    public void eliminar(Long id) {
+        leccionRepository.delete(buscarPorId(id));
+    }
+
+    private void aplicar(Leccion leccion, LeccionDTO leccionDTO) {
+
         Idioma idioma = idiomaRepository.findById(leccionDTO.getIdiomaId())
-                .orElseThrow(() -> new RuntimeException("Idioma no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Idioma no encontrado"));
 
         Nivel nivel = nivelRepository.findById(leccionDTO.getNivelId())
-                .orElseThrow(() -> new RuntimeException("Nivel no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Nivel no encontrado"));
 
         leccion.setIdioma(idioma);
         leccion.setNivel(nivel);
@@ -49,8 +93,6 @@ public class LeccionService {
         leccion.setUrlContenido(leccionDTO.getUrlContenido());
         leccion.setDuracionMin(leccionDTO.getDuracionMin());
         leccion.setOrden(leccionDTO.getOrden());
-
-        return leccionRepository.save(leccion);
     }
 
 }

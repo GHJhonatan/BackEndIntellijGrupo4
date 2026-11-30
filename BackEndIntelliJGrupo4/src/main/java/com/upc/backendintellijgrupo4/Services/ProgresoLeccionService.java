@@ -1,6 +1,7 @@
 package com.upc.backendintellijgrupo4.Services;
 
 import com.upc.backendintellijgrupo4.DTOs.ProgresoLeccionDTO;
+import com.upc.backendintellijgrupo4.Exceptions.RecursoNoEncontradoException;
 import com.upc.backendintellijgrupo4.Entities.ProgresoLeccion;
 import com.upc.backendintellijgrupo4.Repositories.ProgresoLeccionRepository;
 import org.springframework.stereotype.Service;
@@ -47,7 +48,7 @@ public class ProgresoLeccionService {
 
     private ProgresoLeccion buscar(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("ProgresoLeccion no encontrado con id " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("ProgresoLeccion no encontrado con id " + id));
     }
 
     private void copiar(ProgresoLeccionDTO dto, ProgresoLeccion entidad) {
