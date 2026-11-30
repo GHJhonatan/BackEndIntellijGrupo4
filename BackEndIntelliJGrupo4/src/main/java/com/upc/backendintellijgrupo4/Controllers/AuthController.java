@@ -2,6 +2,7 @@ package com.upc.backendintellijgrupo4.Controllers;
 
 import com.upc.backendintellijgrupo4.DTOs.LoginDTO;
 import com.upc.backendintellijgrupo4.DTOs.LoginResponseDTO;
+import com.upc.backendintellijgrupo4.Repositories.UsuarioRepository;
 import com.upc.backendintellijgrupo4.Security.JwtService;
 
 import org.springframework.http.HttpStatus;
@@ -19,20 +20,20 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UsuarioRepository usuarioRepository;
 
     public AuthController(
             AuthenticationManager authenticationManager,
-            JwtService jwtService) {
+            JwtService jwtService,
+            UsuarioRepository usuarioRepository) {
 
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginDTO loginDTO) {
-        System.out.println("=== INTENTO DE LOGIN RECIBIDO ===");
-        System.out.println("Correo recibido: " + loginDTO.getCorreo());
-
         try {
             Authentication authentication =
                     authenticationManager.authenticate(
@@ -41,8 +42,6 @@ public class AuthController {
                                     loginDTO.getPassword()
                             )
                     );
-
-            System.out.println("Autenticación exitosa en el AuthenticationManager para: " + loginDTO.getCorreo());
 
             UserDetails userDetails =
                     (UserDetails) authentication.getPrincipal();
@@ -55,22 +54,25 @@ public class AuthController {
                     .getAuthority()
                     .replace("ROLE_", "");
 
+            Long id = usuarioRepository
+                    .findByCorreo(userDetails.getUsername())
+                    .map(usuario -> usuario.getId())
+                    .orElse(null);
+
             LoginResponseDTO response =
                     new LoginResponseDTO(
                             token,
                             userDetails.getUsername(),
-                            rol
+                            rol,
+                            id
                     );
 
             return ResponseEntity.ok(response);
 
         } catch (BadCredentialsException e) {
-            System.err.println(">>> ERROR: Credenciales inválidas para el correo: " + loginDTO.getCorreo());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body("Credenciales inválidas: verifique su correo y contraseña.");
         } catch (Exception e) {
-            System.err.println(">>> ERROR CRÍTICO NO ESPERADO EN LOGIN:");
-            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error en el servidor durante la autenticación: " + e.getMessage());
         }

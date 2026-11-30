@@ -2,10 +2,12 @@ package com.upc.backendintellijgrupo4.Services;
 
 import com.upc.backendintellijgrupo4.DTOs.NivelDTO;
 import com.upc.backendintellijgrupo4.Entities.Nivel;
+import com.upc.backendintellijgrupo4.Exceptions.RecursoNoEncontradoException;
 import com.upc.backendintellijgrupo4.Repositories.NivelRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+
 @Service
 public class NivelService {
 
@@ -19,13 +21,35 @@ public class NivelService {
         return nivelRepository.findAll();
     }
 
-    public Nivel guardar(NivelDTO nivelDTO) {
+    public Nivel buscarPorId(Long id) {
+        return nivelRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Nivel no encontrado con id " + id));
+    }
+
+    public Nivel guardar(NivelDTO dto) {
 
         Nivel nivel = new Nivel();
 
-        nivel.setNombre(nivelDTO.getNombre());
-        nivel.setOrden(nivelDTO.getOrden());
+        aplicar(nivel, dto);
 
         return nivelRepository.save(nivel);
+    }
+
+    public Nivel modificar(Long id, NivelDTO dto) {
+
+        Nivel nivel = buscarPorId(id);
+
+        aplicar(nivel, dto);
+
+        return nivelRepository.save(nivel);
+    }
+
+    public void eliminar(Long id) {
+        nivelRepository.delete(buscarPorId(id));
+    }
+
+    private void aplicar(Nivel nivel, NivelDTO dto) {
+        nivel.setNombre(dto.getNombre());
+        nivel.setOrden(dto.getOrden());
     }
 }

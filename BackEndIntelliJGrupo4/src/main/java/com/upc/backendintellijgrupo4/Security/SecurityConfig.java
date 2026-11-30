@@ -1,5 +1,6 @@
 package com.upc.backendintellijgrupo4.Security;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -19,6 +20,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Configuration
@@ -76,17 +78,80 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-
                         .requestMatchers(
                                 "/api/auth/**",
+                                "/swagger-ui.html",
                                 "/swagger-ui/**",
-                                "/v3/api-docs/**",
-                                "/swagger-ui.html"
+                                "/v3/api-docs/**"
                         ).permitAll()
-
+                        .requestMatchers(
+                                "/api/roles/**"
+                        ).hasRole("ADMIN")
+                        .requestMatchers(
+                                "/api/usuarios/**"
+                        ).hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/idiomas/**",
+                                "/api/niveles/**",
+                                "/api/lecciones/**",
+                                "/api/evaluaciones/**",
+                                "/api/preguntas-evaluacion/**",
+                                "/api/opciones-pregunta/**"
+                        ).hasAnyRole("ADMIN", "USER")
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/idiomas/**",
+                                "/api/niveles/**",
+                                "/api/lecciones/**",
+                                "/api/evaluaciones/**",
+                                "/api/preguntas-evaluacion/**",
+                                "/api/opciones-pregunta/**"
+                        ).hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/idiomas/**",
+                                "/api/niveles/**",
+                                "/api/lecciones/**",
+                                "/api/evaluaciones/**",
+                                "/api/preguntas-evaluacion/**",
+                                "/api/opciones-pregunta/**"
+                        ).hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/idiomas/**",
+                                "/api/niveles/**",
+                                "/api/lecciones/**",
+                                "/api/evaluaciones/**",
+                                "/api/preguntas-evaluacion/**",
+                                "/api/opciones-pregunta/**"
+                        ).hasRole("ADMIN")
+                        .requestMatchers(
+                                "/api/progreso-lecciones/**"
+                        ).hasAnyRole("ADMIN", "USER")
+                        .requestMatchers(
+                                "/api/resultados-evaluacion/**"
+                        ).hasAnyRole("ADMIN", "USER")
                         .anyRequest().authenticated()
+                )
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write(
+                                    "{\"codigo\":401,\"mensaje\":\"Se requiere autenticación con un token JWT\",\"fecha\":\""
+                                            + LocalDateTime.now() + "\"}"
+                            );
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write(
+                                    "{\"codigo\":403,\"mensaje\":\"No tiene permisos para realizar esta operación\",\"fecha\":\""
+                                            + LocalDateTime.now() + "\"}"
+                            );
+                        })
                 )
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(

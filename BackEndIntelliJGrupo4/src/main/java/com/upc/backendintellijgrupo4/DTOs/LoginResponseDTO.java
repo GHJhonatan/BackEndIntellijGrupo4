@@ -16,4 +16,6 @@ public class LoginResponseDTO {
     private String correo;
 
     private String rol;
+
+    private Long id;
 }
