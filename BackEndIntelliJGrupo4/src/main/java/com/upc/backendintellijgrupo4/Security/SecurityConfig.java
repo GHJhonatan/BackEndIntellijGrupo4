@@ -10,15 +10,21 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Configuration
+@EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
 
@@ -28,7 +34,6 @@ public class SecurityConfig {
     public SecurityConfig(
             CustomUserDetailsService userDetailsService,
             JwtAuthenticationFilter jwtAuthenticationFilter) {
-
         this.userDetailsService = userDetailsService;
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
@@ -37,7 +42,6 @@ public class SecurityConfig {
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration authenticationConfiguration)
             throws Exception {
-
         return authenticationConfiguration.getAuthenticationManager();
     }
 
@@ -48,14 +52,22 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-
-        DaoAuthenticationProvider provider =
-                new DaoAuthenticationProvider();
-
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
         provider.setUserDetailsService(userDetailsService);
         provider.setPasswordEncoder(passwordEncoder());
-
         return provider;
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(List.of("*"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("*"));
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
     }
 
     @Bean
@@ -63,34 +75,22 @@ public class SecurityConfig {
             HttpSecurity http) throws Exception {
 
         http
-
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
-
                 .authorizeHttpRequests(auth -> auth
-
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(
+                                "/api/auth/**",
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
                         ).permitAll()
-
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/auth/login"
-                        ).permitAll()
-
-
                         .requestMatchers(
                                 "/api/roles/**"
                         ).hasRole("ADMIN")
-
-
                         .requestMatchers(
                                 "/api/usuarios/**"
                         ).hasRole("ADMIN")
-
-
-
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/idiomas/**",
@@ -100,8 +100,6 @@ public class SecurityConfig {
                                 "/api/preguntas-evaluacion/**",
                                 "/api/opciones-pregunta/**"
                         ).hasAnyRole("ADMIN", "USER")
-
-
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/idiomas/**",
@@ -111,7 +109,6 @@ public class SecurityConfig {
                                 "/api/preguntas-evaluacion/**",
                                 "/api/opciones-pregunta/**"
                         ).hasRole("ADMIN")
-
                         .requestMatchers(
                                 HttpMethod.PUT,
                                 "/api/idiomas/**",
@@ -121,7 +118,6 @@ public class SecurityConfig {
                                 "/api/preguntas-evaluacion/**",
                                 "/api/opciones-pregunta/**"
                         ).hasRole("ADMIN")
-
                         .requestMatchers(
                                 HttpMethod.DELETE,
                                 "/api/idiomas/**",
@@ -131,18 +127,14 @@ public class SecurityConfig {
                                 "/api/preguntas-evaluacion/**",
                                 "/api/opciones-pregunta/**"
                         ).hasRole("ADMIN")
-
                         .requestMatchers(
                                 "/api/progreso-lecciones/**"
                         ).hasAnyRole("ADMIN", "USER")
-
                         .requestMatchers(
                                 "/api/resultados-evaluacion/**"
                         ).hasAnyRole("ADMIN", "USER")
-
                         .anyRequest().authenticated()
                 )
-
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) -> {
                             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
@@ -161,15 +153,12 @@ public class SecurityConfig {
                             );
                         })
                 )
-
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS
                         )
                 )
-
                 .authenticationProvider(authenticationProvider())
-
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
