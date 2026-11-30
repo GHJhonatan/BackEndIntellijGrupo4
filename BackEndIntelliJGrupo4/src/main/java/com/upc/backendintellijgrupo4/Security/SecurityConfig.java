@@ -1,5 +1,6 @@
 package com.upc.backendintellijgrupo4.Security;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -14,6 +15,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import java.time.LocalDateTime;
 
 @Configuration
 @EnableMethodSecurity
@@ -113,8 +116,9 @@ public class SecurityConfig {
                                 "/api/idiomas/**",
                                 "/api/niveles/**",
                                 "/api/lecciones/**",
+                                "/api/evaluaciones/**",
                                 "/api/preguntas-evaluacion/**",
-                                "/api/opcion-preguntas/**"
+                                "/api/opciones-pregunta/**"
                         ).hasAnyRole("ADMIN", "USER")
 
 
@@ -127,8 +131,9 @@ public class SecurityConfig {
                                 "/api/idiomas/**",
                                 "/api/niveles/**",
                                 "/api/lecciones/**",
+                                "/api/evaluaciones/**",
                                 "/api/preguntas-evaluacion/**",
-                                "/api/opcion-preguntas/**"
+                                "/api/opciones-pregunta/**"
                         ).hasRole("ADMIN")
 
 
@@ -141,8 +146,9 @@ public class SecurityConfig {
                                 "/api/idiomas/**",
                                 "/api/niveles/**",
                                 "/api/lecciones/**",
+                                "/api/evaluaciones/**",
                                 "/api/preguntas-evaluacion/**",
-                                "/api/opcion-preguntas/**"
+                                "/api/opciones-pregunta/**"
                         ).hasRole("ADMIN")
 
 
@@ -155,8 +161,9 @@ public class SecurityConfig {
                                 "/api/idiomas/**",
                                 "/api/niveles/**",
                                 "/api/lecciones/**",
+                                "/api/evaluaciones/**",
                                 "/api/preguntas-evaluacion/**",
-                                "/api/opcion-preguntas/**"
+                                "/api/opciones-pregunta/**"
                         ).hasRole("ADMIN")
 
 
@@ -186,6 +193,27 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
 
+                // Respuestas de error en JSON:
+                // sin token -> 401, con token pero sin permiso -> 403
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write(
+                                    "{\"codigo\":401,\"mensaje\":\"Se requiere autenticación con un token JWT\",\"fecha\":\""
+                                            + LocalDateTime.now() + "\"}"
+                            );
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write(
+                                    "{\"codigo\":403,\"mensaje\":\"No tiene permisos para realizar esta operación\",\"fecha\":\""
+                                            + LocalDateTime.now() + "\"}"
+                            );
+                        })
+                )
+
                 // No se utilizan sesiones HTTP.
                 // Cada petición protegida debe enviar su JWT.
                 .sessionManagement(session ->
@@ -206,4 +234,4 @@ public class SecurityConfig {
 
         return http.build();
     }
-}
+}

@@ -16,4 +16,7 @@ public class LoginResponseDTO {
     private String correo;
 
     private String rol;
+
+    // Id del usuario, para que el frontend no tenga que listar todos los usuarios
+    private Long id;
 }

@@ -2,6 +2,7 @@ package com.upc.backendintellijgrupo4.Controllers;
 
 import com.upc.backendintellijgrupo4.DTOs.LoginDTO;
 import com.upc.backendintellijgrupo4.DTOs.LoginResponseDTO;
+import com.upc.backendintellijgrupo4.Repositories.UsuarioRepository;
 import com.upc.backendintellijgrupo4.Security.JwtService;
 
 import org.springframework.http.ResponseEntity;
@@ -17,13 +18,16 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UsuarioRepository usuarioRepository;
 
     public AuthController(
             AuthenticationManager authenticationManager,
-            JwtService jwtService) {
+            JwtService jwtService,
+            UsuarioRepository usuarioRepository) {
 
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @PostMapping("/login")
@@ -51,11 +55,17 @@ public class AuthController {
                         .getAuthority()
                         .replace("ROLE_", "");
 
+        Long id = usuarioRepository
+                .findByCorreo(userDetails.getUsername())
+                .map(usuario -> usuario.getId())
+                .orElse(null);
+
         LoginResponseDTO response =
                 new LoginResponseDTO(
                         token,
                         userDetails.getUsername(),
-                        rol
+                        rol,
+                        id
                 );
 
         return ResponseEntity.ok(response);

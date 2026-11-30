@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Component
@@ -49,12 +50,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (!authHeader.startsWith("Bearer ")) {
 
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-
-            response.getWriter().write(
-                    "{\"error\":\"Se requiere un token JWT Bearer\"}"
-            );
+            escribirError(response, HttpServletResponse.SC_UNAUTHORIZED, "Se requiere un token JWT Bearer");
 
             return;
         }
@@ -67,12 +63,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (jwt.isEmpty()) {
 
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-
-            response.getWriter().write(
-                    "{\"error\":\"El token JWT está vacío\"}"
-            );
+            escribirError(response, HttpServletResponse.SC_UNAUTHORIZED, "El token JWT está vacío");
 
             return;
         }
@@ -85,12 +76,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (partes.length != 3) {
 
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-
-            response.getWriter().write(
-                    "{\"error\":\"El valor enviado no es un JWT válido\"}"
-            );
+            escribirError(response, HttpServletResponse.SC_UNAUTHORIZED, "El valor enviado no es un JWT válido");
 
             return;
         }
@@ -105,15 +91,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 SecurityContextHolder.clearContext();
 
-                response.setStatus(
-                        HttpServletResponse.SC_UNAUTHORIZED
-                );
-
-                response.setContentType("application/json");
-
-                response.getWriter().write(
-                        "{\"error\":\"JWT inválido o expirado\"}"
-                );
+                escribirError(response, HttpServletResponse.SC_UNAUTHORIZED, "JWT inválido o expirado");
 
                 return;
             }
@@ -135,15 +113,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 SecurityContextHolder.clearContext();
 
-                response.setStatus(
-                        HttpServletResponse.SC_UNAUTHORIZED
-                );
-
-                response.setContentType("application/json");
-
-                response.getWriter().write(
-                        "{\"error\":\"El JWT no contiene los datos necesarios\"}"
-                );
+                escribirError(response, HttpServletResponse.SC_UNAUTHORIZED, "El JWT no contiene los datos necesarios");
 
                 return;
             }
@@ -159,15 +129,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 SecurityContextHolder.clearContext();
 
-                response.setStatus(
-                        HttpServletResponse.SC_FORBIDDEN
-                );
-
-                response.setContentType("application/json");
-
-                response.getWriter().write(
-                        "{\"error\":\"Rol no válido\"}"
-                );
+                escribirError(response, HttpServletResponse.SC_FORBIDDEN, "Rol no válido");
 
                 return;
             }
@@ -212,15 +174,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             SecurityContextHolder.clearContext();
 
-            response.setStatus(
-                    HttpServletResponse.SC_UNAUTHORIZED
-            );
-
-            response.setContentType("application/json");
-
-            response.getWriter().write(
-                    "{\"error\":\"El valor enviado no es un JWT válido\"}"
-            );
+            escribirError(response, HttpServletResponse.SC_UNAUTHORIZED, "El valor enviado no es un JWT válido");
         }
+    }
+
+    // Respuesta de error en JSON con código, mensaje y fecha
+    private void escribirError(HttpServletResponse response, int codigo, String mensaje)
+            throws IOException {
+
+        response.setStatus(codigo);
+        response.setContentType("application/json;charset=UTF-8");
+
+        response.getWriter().write(
+                "{\"codigo\":" + codigo
+                        + ",\"mensaje\":\"" + mensaje
+                        + "\",\"fecha\":\"" + LocalDateTime.now() + "\"}"
+        );
     }
 }
