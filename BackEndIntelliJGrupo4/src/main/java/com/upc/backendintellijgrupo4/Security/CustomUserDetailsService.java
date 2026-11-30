@@ -29,11 +29,6 @@ public class CustomUserDetailsService implements UserDetailsService {
                                 "Usuario no encontrado: " + correo
                         )
                 );
-        
-        String rolNombre = "USER";
-        if (usuario.getRol() != null && usuario.getRol().getNombre() != null) {
-            rolNombre = usuario.getRol().getNombre();
-        }
 
         String rolNombre = "USER";
         if (usuario.getRol() != null && usuario.getRol().getNombre() != null) {
