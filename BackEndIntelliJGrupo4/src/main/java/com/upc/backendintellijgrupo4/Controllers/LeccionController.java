@@ -21,7 +21,6 @@ public class LeccionController {
         this.leccionService = leccionService;
     }
 
-    // Ejemplos: /api/lecciones?idiomaId=1 , /api/lecciones?nivelId=2 , /api/lecciones?idiomaId=1&nivelId=2
     @GetMapping
     public List<Leccion> listar(@RequestParam(required = false) Long idiomaId,
                                 @RequestParam(required = false) Long nivelId) {

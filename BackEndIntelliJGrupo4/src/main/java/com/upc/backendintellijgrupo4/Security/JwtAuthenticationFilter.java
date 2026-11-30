@@ -34,9 +34,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
-        // =====================================================
-        // NO EXISTE TOKEN
-        // =====================================================
+
 
         if (authHeader == null || authHeader.isBlank()) {
 
@@ -44,9 +42,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // =====================================================
-        // EL VALOR DEBE SER UN BEARER TOKEN
-        // =====================================================
+
 
         if (!authHeader.startsWith("Bearer ")) {
 
@@ -55,9 +51,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // =====================================================
-        // EXTRAER JWT
-        // =====================================================
+
 
         String jwt = authHeader.substring(7).trim();
 
@@ -68,9 +62,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // =====================================================
-        // VALIDAR QUE TENGA ESTRUCTURA JWT
-        // =====================================================
 
         String[] partes = jwt.split("\\.");
 
@@ -83,9 +74,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
 
-            // =================================================
-            // VALIDAR FIRMA Y EXPIRACIÓN
-            // =================================================
 
             if (!jwtService.isTokenValid(jwt)) {
 
@@ -95,10 +83,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 return;
             }
-
-            // =================================================
-            // EXTRAER INFORMACIÓN DEL JWT
-            // =================================================
 
             String correo =
                     jwtService.extractUsername(jwt);
@@ -118,10 +102,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            // =================================================
-            // VALIDAR ROL
-            // =================================================
-
             rol = rol.toUpperCase();
 
             if (!rol.equals("ADMIN") &&
@@ -134,9 +114,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            // =================================================
-            // CREAR AUTORIDAD
-            // =================================================
 
             String autoridad = "ROLE_" + rol;
 
@@ -156,9 +133,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             .buildDetails(request)
             );
 
-            // =================================================
-            // GUARDAR AUTENTICACIÓN
-            // =================================================
 
             SecurityContextHolder
                     .getContext()
@@ -168,9 +142,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         } catch (Exception e) {
 
-            // =================================================
-            // CUALQUIER ERROR = JWT NO VÁLIDO
-            // =================================================
 
             SecurityContextHolder.clearContext();
 
@@ -178,7 +149,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
     }
 
-    // Respuesta de error en JSON con código, mensaje y fecha
     private void escribirError(HttpServletResponse response, int codigo, String mensaje)
             throws IOException {
 

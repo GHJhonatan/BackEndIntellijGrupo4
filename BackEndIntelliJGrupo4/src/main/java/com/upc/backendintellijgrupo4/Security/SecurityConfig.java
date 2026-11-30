@@ -63,54 +63,34 @@ public class SecurityConfig {
             HttpSecurity http) throws Exception {
 
         http
-                // API REST
+
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // =========================================
-                        // SWAGGER
-                        // =========================================
-                        // Swagger puede abrirse sin JWT.
                         .requestMatchers(
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
                         ).permitAll()
 
-
-                        // =========================================
-                        // LOGIN
-                        // =========================================
-                        // El login es libre porque necesitamos
-                        // enviar las credenciales para obtener
-                        // el JWT.
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/auth/login"
                         ).permitAll()
 
 
-                        // =========================================
-                        // ADMIN - ROLES
-                        // =========================================
                         .requestMatchers(
                                 "/api/roles/**"
                         ).hasRole("ADMIN")
 
 
-                        // =========================================
-                        // ADMIN - USUARIOS
-                        // =========================================
                         .requestMatchers(
                                 "/api/usuarios/**"
                         ).hasRole("ADMIN")
 
 
-                        // =========================================
-                        // CONSULTAR CONTENIDO
-                        // ADMIN + USER
-                        // =========================================
+
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/idiomas/**",
@@ -122,10 +102,6 @@ public class SecurityConfig {
                         ).hasAnyRole("ADMIN", "USER")
 
 
-                        // =========================================
-                        // CREAR CONTENIDO
-                        // SOLO ADMIN
-                        // =========================================
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/idiomas/**",
@@ -136,11 +112,6 @@ public class SecurityConfig {
                                 "/api/opciones-pregunta/**"
                         ).hasRole("ADMIN")
 
-
-                        // =========================================
-                        // MODIFICAR CONTENIDO
-                        // SOLO ADMIN
-                        // =========================================
                         .requestMatchers(
                                 HttpMethod.PUT,
                                 "/api/idiomas/**",
@@ -151,11 +122,6 @@ public class SecurityConfig {
                                 "/api/opciones-pregunta/**"
                         ).hasRole("ADMIN")
 
-
-                        // =========================================
-                        // ELIMINAR CONTENIDO
-                        // SOLO ADMIN
-                        // =========================================
                         .requestMatchers(
                                 HttpMethod.DELETE,
                                 "/api/idiomas/**",
@@ -166,35 +132,17 @@ public class SecurityConfig {
                                 "/api/opciones-pregunta/**"
                         ).hasRole("ADMIN")
 
-
-                        // =========================================
-                        // PROGRESO DE LECCIONES
-                        // ADMIN + USER
-                        // =========================================
                         .requestMatchers(
                                 "/api/progreso-lecciones/**"
                         ).hasAnyRole("ADMIN", "USER")
 
-
-                        // =========================================
-                        // RESULTADOS DE EVALUACIÓN
-                        // ADMIN + USER
-                        // =========================================
                         .requestMatchers(
                                 "/api/resultados-evaluacion/**"
                         ).hasAnyRole("ADMIN", "USER")
 
-
-                        // =========================================
-                        // TODO LO DEMÁS
-                        // =========================================
-                        // Cualquier endpoint que no esté
-                        // expresamente permitido necesita JWT.
                         .anyRequest().authenticated()
                 )
 
-                // Respuestas de error en JSON:
-                // sin token -> 401, con token pero sin permiso -> 403
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) -> {
                             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
@@ -214,19 +162,14 @@ public class SecurityConfig {
                         })
                 )
 
-                // No se utilizan sesiones HTTP.
-                // Cada petición protegida debe enviar su JWT.
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS
                         )
                 )
 
-                // Proveedor de autenticación
                 .authenticationProvider(authenticationProvider())
 
-                // El filtro JWT revisa el token antes
-                // del filtro estándar de autenticación.
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
@@ -234,4 +177,4 @@ public class SecurityConfig {
 
         return http.build();
     }
-}
+}
