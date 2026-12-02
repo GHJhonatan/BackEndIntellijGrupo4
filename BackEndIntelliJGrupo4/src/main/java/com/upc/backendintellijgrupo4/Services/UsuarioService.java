@@ -48,7 +48,6 @@ public class UsuarioService {
 
     public Usuario guardar(UsuarioDTO usuarioDTO) {
 
-        // El correo no se puede repetir
         if (usuarioRepository.existsByCorreo(usuarioDTO.getCorreo())) {
             throw new CorreoDuplicadoException(usuarioDTO.getCorreo());
         }
@@ -59,7 +58,6 @@ public class UsuarioService {
         usuario.setApellidos(usuarioDTO.getApellidos());
         usuario.setCorreo(usuarioDTO.getCorreo());
 
-        // Encriptar la contraseña antes de guardarla
         usuario.setPasswordHash(
                 passwordEncoder.encode(usuarioDTO.getPasswordHash())
         );
@@ -75,7 +73,6 @@ public class UsuarioService {
 
         Usuario usuario = buscarPorId(id);
 
-        // Si cambia el correo, no puede pertenecer a otro usuario
         if (usuarioDTO.getCorreo() != null
                 && !usuarioDTO.getCorreo().equalsIgnoreCase(usuario.getCorreo())
                 && usuarioRepository.existsByCorreo(usuarioDTO.getCorreo())) {
@@ -94,7 +91,6 @@ public class UsuarioService {
             usuario.setCorreo(usuarioDTO.getCorreo());
         }
 
-        // La contraseña solo cambia si se envía una nueva (se conserva la encriptada)
         if (usuarioDTO.getPasswordHash() != null && !usuarioDTO.getPasswordHash().isBlank()) {
             usuario.setPasswordHash(
                     passwordEncoder.encode(usuarioDTO.getPasswordHash())
@@ -112,7 +108,6 @@ public class UsuarioService {
         return usuarioRepository.save(usuario);
     }
 
-    // Elimina primero el progreso y los resultados del usuario para respetar las llaves foráneas
     @Transactional
     public void eliminar(Long id) {
 

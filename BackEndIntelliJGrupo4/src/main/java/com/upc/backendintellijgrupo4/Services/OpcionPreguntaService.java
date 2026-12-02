@@ -26,7 +26,7 @@ public class OpcionPreguntaService {
         return opcionPreguntaRepository.findAll();
     }
 
-    // Si preguntaId es null se listan todas; si no hay resultados devuelve lista vacía
+
     public List<OpcionPregunta> listarFiltrado(Long preguntaId) {
         if (preguntaId == null) {
             return opcionPreguntaRepository.findAll();

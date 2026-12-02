@@ -32,7 +32,6 @@ public class LeccionService {
         return leccionRepository.findAll();
     }
 
-    // Filtros opcionales: por idioma, por nivel o por ambos
     public List<Leccion> listarFiltrado(Long idiomaId, Long nivelId) {
 
         if (idiomaId != null && nivelId != null) {
