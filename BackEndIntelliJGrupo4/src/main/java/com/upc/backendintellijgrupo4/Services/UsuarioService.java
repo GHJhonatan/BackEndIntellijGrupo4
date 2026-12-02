@@ -1,5 +1,6 @@
 package com.upc.backendintellijgrupo4.Services;
 
+import com.upc.backendintellijgrupo4.DTOs.RegistroDTO;
 import com.upc.backendintellijgrupo4.DTOs.UsuarioDTO;
 import com.upc.backendintellijgrupo4.Entities.Rol;
 import com.upc.backendintellijgrupo4.Entities.Usuario;
@@ -65,6 +66,28 @@ public class UsuarioService {
         usuario.setEstado(usuarioDTO.getEstado());
         usuario.setFechaRegistro(LocalDateTime.now());
         usuario.setRol(buscarRol(usuarioDTO.getRolId()));
+
+        return usuarioRepository.save(usuario);
+    }
+
+    public Usuario registrar(RegistroDTO registroDTO) {
+
+        if (usuarioRepository.existsByCorreo(registroDTO.getCorreo())) {
+            throw new CorreoDuplicadoException(registroDTO.getCorreo());
+        }
+
+        Rol rolEstudiante = rolRepository.findByNombre("USER")
+                .orElseThrow(() -> new RecursoNoEncontradoException("Rol USER no encontrado"));
+
+        Usuario usuario = new Usuario();
+
+        usuario.setNombres(registroDTO.getNombres());
+        usuario.setApellidos(registroDTO.getApellidos());
+        usuario.setCorreo(registroDTO.getCorreo());
+        usuario.setPasswordHash(passwordEncoder.encode(registroDTO.getPassword()));
+        usuario.setEstado("activo");
+        usuario.setFechaRegistro(LocalDateTime.now());
+        usuario.setRol(rolEstudiante);
 
         return usuarioRepository.save(usuario);
     }
