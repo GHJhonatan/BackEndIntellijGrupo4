@@ -23,7 +23,6 @@ public class ProgresoLeccionController {
         this.usuarioAutenticado = usuarioAutenticado;
     }
 
-    // El administrador ve todo el progreso; el estudiante solo el suyo
     @GetMapping
     public List<ProgresoLeccionDTO> listar(Authentication authentication) {
         if (usuarioAutenticado.esAdmin(authentication)) {

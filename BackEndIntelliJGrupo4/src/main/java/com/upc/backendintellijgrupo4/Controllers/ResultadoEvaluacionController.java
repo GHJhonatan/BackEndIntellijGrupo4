@@ -23,7 +23,6 @@ public class ResultadoEvaluacionController {
         this.usuarioAutenticado = usuarioAutenticado;
     }
 
-    // El administrador ve todos los resultados; el estudiante solo los suyos
     @GetMapping
     public List<ResultadoEvaluacionDTO> listar(Authentication authentication) {
         if (usuarioAutenticado.esAdmin(authentication)) {
@@ -63,7 +62,6 @@ public class ResultadoEvaluacionController {
 
     @PostMapping
     public ResponseEntity<ResultadoEvaluacionDTO> crear(@RequestBody ResultadoEvaluacionDTO dto, Authentication authentication) {
-        // Si el estudiante no envía su usuarioId se usa el del token
         if (dto.getUsuarioId() == null && !usuarioAutenticado.esAdmin(authentication)) {
             dto.setUsuarioId(usuarioAutenticado.idDe(authentication));
         }

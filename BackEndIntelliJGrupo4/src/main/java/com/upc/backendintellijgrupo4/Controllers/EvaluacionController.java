@@ -20,7 +20,6 @@ public class EvaluacionController {
         this.evaluacionService = evaluacionService;
     }
 
-    // Si se envía leccionId se filtra por ese valor; si no, lista todo
     @GetMapping
     public List<Evaluacion> listar(@RequestParam(required = false) Long leccionId) {
         return evaluacionService.listarFiltrado(leccionId);

@@ -26,7 +26,6 @@ public class EvaluacionService {
         return evaluacionRepository.findAll();
     }
 
-    // Si leccionId es null se listan todas
     public List<Evaluacion> listarFiltrado(Long leccionId) {
         if (leccionId == null) {
             return evaluacionRepository.findAll();

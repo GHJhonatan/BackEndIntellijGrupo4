@@ -23,7 +23,6 @@ public class UsuarioDTO {
     @Email(message = "El correo no tiene un formato válido")
     private String correo;
 
-    // En el registro es obligatoria; en el PUT es opcional (si no se envía se conserva la actual)
     @NotBlank(message = "La contraseña es obligatoria")
     private String passwordHash;
 

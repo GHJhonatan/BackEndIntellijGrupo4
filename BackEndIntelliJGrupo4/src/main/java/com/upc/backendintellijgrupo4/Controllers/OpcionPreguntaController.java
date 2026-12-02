@@ -20,7 +20,6 @@ public class OpcionPreguntaController {
         this.opcionPreguntaService = opcionPreguntaService;
     }
 
-    // Si se envía preguntaId se filtra por ese valor; si no, lista todo
     @GetMapping
     public List<OpcionPregunta> listar(@RequestParam(required = false) Long preguntaId) {
         return opcionPreguntaService.listarFiltrado(preguntaId);
